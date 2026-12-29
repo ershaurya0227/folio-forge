@@ -19,8 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Extract archive and commit its contents
         run: |
           set -e
@@ -28,21 +26,12 @@ jobs:
           mkdir -p _extracted _site
           unzip -q -o folio-forge-live.zip -d _extracted
           find _extracted -type f | sort
-          if [ -f _extracted/index.html ] && [ ! -f _extracted/dist/index.html ]; then
-            SITE=_extracted
-          elif [ -f _extracted/dist/index.html ]; then
-            SITE=_extracted/dist
-          else
-            INDEX=$(find _extracted -name index.html | awk '{print length, $0}' | sort -n | head -1 | cut -d' ' -f2-)
-            SITE=$(dirname "$INDEX")
-          fi
-          echo "Site directory: $SITE"
-          cp -a "$SITE"/. _site/
+          cp -a _extracted/dist/. _site/
           cp -a _extracted/. .
           cp -a _site/. .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- ':!_site' ':!_extracted'
+          git add -A -- . ':^_site' ':^_extracted'
           if git diff --cached --quiet; then
             echo "No extracted changes to commit"
           else
